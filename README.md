@@ -16,7 +16,7 @@
 - `data/<연도>/<세션 키>.json` — 세션 하나의 선수별 랩·섹터 기록과 공식 순위
 - `data/car-upgrades/<연도>.json` — 경기·팀별 차량 업데이트와 FIA 출처
 - `scripts/fetch-car-upgrades.mjs`, `scripts/extract-car-upgrades.py` — FIA PDF 수집과 표 추출 (수동 실행)
-- `.github/workflows/update.yml` — 매시간 수집 후 GitHub Pages 배포
+- `.github/workflows/update.yml` — 매시간 수집 후 GitHub Pages 배포 (데이터는 배포 브랜치에 쌓고, 예약 실행은 그 브랜치에서 배포를 다시 요청)
 
 ## 자동 갱신
 
