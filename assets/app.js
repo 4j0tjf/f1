@@ -521,6 +521,7 @@ function lineChart(host, { series, bands = [], xDomain, yDomain, xTicks, yFormat
 // ───────── 차트 1: 랩 진행 (섹터 단위) ─────────
 
 const PERIOD_LABELS = { SC: 'SC', VSC: 'VSC', RED: '적기' };
+const Y_CAP = 1.25; // 랩 그래프 세로축 상한: 세션에서 가장 빠른 랩의 125%
 
 // 실제 기록된 한 랩의 시간만 사용한다. 빠진 랩과 필터로 제외한 랩은 잇지 않는다.
 function renderPace(rows, data) {
@@ -542,7 +543,10 @@ function renderPace(rows, data) {
     return;
   }
   const lo = Math.min(...ys);
-  const hi = Math.max(...ys);
+  const top = Math.max(...ys);
+  // 세로축은 세션 최고 랩의 125%까지만. 그보다 느린 랩(차고 대기, 쿨다운, 피트, 적기 등)은
+  // 선이 그래프 위로 벗어나게 두어, 아래쪽 주행 구간이 넓게 펼쳐지도록 한다.
+  const hi = Math.min(top, lo * Y_CAP);
   const pad = Math.max((hi - lo) * 0.05, 0.05);
 
   const laps = maxX;
@@ -579,7 +583,8 @@ function renderPace(rows, data) {
     (hasPits || periods.length ? '입니다. ' : '') +
     (state.mode === 'clean'
       ? '클린 랩 보기에서는 피트 진입·출발 랩과, 본인 평소 페이스(중앙값)보다 3.5% 넘게 느린 랩(세이프티카, 황기 등)을 잘라내 선이 끊깁니다. 전체 랩으로 바꾸면 모두 보입니다.'
-      : '전체 랩은 긴 피트·적기 중단 랩까지 모두 표시하므로 세로축 범위가 넓어질 수 있습니다.');
+      : '전체 랩은 피트·세이프티카 랩까지 모두 그립니다.') +
+    (top > hi ? ` ${fmt(hi, 1)}보다 느린 랩은 그래프 위로 벗어나게 잘랐습니다.` : '');
 }
 
 // ───────── 차트 2: 섹터별 비교 ─────────
